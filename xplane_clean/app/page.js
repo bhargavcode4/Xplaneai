@@ -342,7 +342,7 @@ export default function XPlane() {
   };
 
   // ── Generate a section ───────────────────────────────────────────────────
-  const generateSection = async (mode) => {
+  const generateSection = async (mode, selectedRepoId = repoId) => {
     setSectionLoading(p => ({ ...p, [mode]: true }));
     setSections(p => ({ ...p, [mode]: "" }));
     const questions = {
@@ -352,7 +352,7 @@ export default function XPlane() {
       interview: "Generate 8 high-quality technical interview Q&As about this codebase.",
     };
     try {
-      await streamFetch("/api/chat", { repoId, question: questions[mode], mode }, token,
+      await streamFetch("/api/chat",{ repoId: selectedRepoId, question: questions[mode], mode }, token,
         (t) => setSections(p => ({ ...p, [mode]: t })),
         () => setSectionLoading(p => ({ ...p, [mode]: false }))
       );
