@@ -420,61 +420,57 @@ async function getRepoFiles(repoUrl) {
 }
 
 // ─────────────────────────────────────────────────────────────
-// OpenAI Embeddings
+// Gemini Embeddings
 // ─────────────────────────────────────────────────────────────
 
 async function embed(text) {
-  if (
-    !process.env.OPENAI_API_KEY
-  ) {
-    throw new Error(
-      "OPENAI_API_KEY is missing"
-    );
+  if (!process.env.GEMINI_API_KEY) {
+    throw new Error("GEMINI_API_KEY is missing");
   }
 
   const res = await fetch(
-    "https://api.openai.com/v1/embeddings",
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-2:embedContent?key=${process.env.GEMINI_API_KEY}`,
     {
       method: "POST",
 
       headers: {
-        Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-
-        "Content-Type":
-          "application/json",
+        "Content-Type": "application/json",
       },
 
       body: JSON.stringify({
-        model:
-          "text-embedding-3-small",
+        content: {
+          parts: [
+            {
+              text: text.slice(0, 8000),
+            },
+          ],
+        },
 
-        input:
-          text.slice(0, 8000),
+        outputDimensionality: 768,
       }),
     }
   );
 
-  const data =
-    await res.json();
+  const data = await res.json();
 
   if (!res.ok) {
+    console.error("GEMINI EMBEDDING ERROR:", data);
+
     throw new Error(
       data.error?.message ||
-        "Embedding failed"
+      "Gemini embedding failed"
     );
   }
 
-  if (
-    !data.data?.[0]
-      ?.embedding
-  ) {
+  const vector = data.embedding?.values;
+
+  if (!vector) {
     throw new Error(
-      "OpenAI returned no embedding"
+      "Gemini returned no embedding vector"
     );
   }
 
-  return data.data[0]
-    .embedding;
+  return vector;
 }
 
 // ─────────────────────────────────────────────────────────────
